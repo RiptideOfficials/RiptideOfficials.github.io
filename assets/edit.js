@@ -179,7 +179,7 @@
     var msg = el("div", { role: "status" });
     function draw() {
       ui.innerHTML = "";
-      ui.appendChild(el("p", { class: "muted small", text: "Change the text or link, use the arrows to reorder, or remove a row. Links can be a full web address (https://...) or a file in the site (docs/...)." }));
+      ui.appendChild(el("p", { class: "muted small", text: "Change the text or link, use the arrows to reorder (at the top or bottom of a group they move the row into the next group), or remove a row. Links can be a full web address (https://...) or a file in the site (docs/...)." }));
       groups.forEach(function (g, gi) {
         var box = el("div", { class: "edit-group" });
         var h = el("input", { placeholder: "Heading for this group (optional)", value: g.heading || "" }); h.oninput = function () { g.heading = h.value; };
@@ -200,8 +200,14 @@
           };
           var tools = el("div", { class: "edit-tools" }, [
             btn(it.url ? "Replace file" : "Upload file", "", function () { fileIn.click(); }), fileIn,
-            btn("↑", "ghost", function () { if (ii > 0) { g.items.splice(ii - 1, 0, g.items.splice(ii, 1)[0]); draw(); } }),
-            btn("↓", "ghost", function () { if (ii < g.items.length - 1) { g.items.splice(ii + 1, 0, g.items.splice(ii, 1)[0]); draw(); } }),
+            btn("↑", "ghost", function () {   // at the top of a group, move up into the end of the group above
+              if (ii > 0) { g.items.splice(ii - 1, 0, g.items.splice(ii, 1)[0]); draw(); }
+              else if (gi > 0) { groups[gi - 1].items.push(g.items.splice(ii, 1)[0]); draw(); }
+            }),
+            btn("↓", "ghost", function () {   // at the bottom of a group, move down into the start of the group below
+              if (ii < g.items.length - 1) { g.items.splice(ii + 1, 0, g.items.splice(ii, 1)[0]); draw(); }
+              else if (gi < groups.length - 1) { groups[gi + 1].items.unshift(g.items.splice(ii, 1)[0]); draw(); }
+            }),
             btn("Remove", "danger", function () { g.items.splice(ii, 1); draw(); })
           ]);
           row.appendChild(tools); box.appendChild(row);
