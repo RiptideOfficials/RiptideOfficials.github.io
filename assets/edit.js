@@ -208,6 +208,9 @@
               if (ii < g.items.length - 1) { g.items.splice(ii + 1, 0, g.items.splice(ii, 1)[0]); draw(); }
               else if (gi < groups.length - 1) { groups[gi + 1].items.unshift(g.items.splice(ii, 1)[0]); draw(); }
             }),
+            ii > 0 ? btn("New heading from here", "ghost", function () {   // split the group: this row and everything below it go under a new heading
+              groups.splice(gi + 1, 0, { heading: "", items: g.items.splice(ii) }); draw();
+            }) : null,
             btn("Remove", "danger", function () { g.items.splice(ii, 1); draw(); })
           ]);
           row.appendChild(tools); box.appendChild(row);
