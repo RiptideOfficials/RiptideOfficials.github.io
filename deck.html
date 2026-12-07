@@ -267,7 +267,7 @@
               return '<div class="dk-row">' + roleSel(p + "role", r.role, r.other) + (whoSel(p + "who", r, D, usedInBlock(b, j, "who")) || inp(p + "who", r.who, "Name(s)", dlFor(offer(PL[roleKey(r.role)], usedInBlock(b, j, "who"), r.who)))) + (/^(ST |Relay|Watch Turns)/.test(r.role || "") ? "<div></div>" : inp(p + "relief", r.relief, "Relief", dlFor(offer(PL[roleKey(r.role)], usedInBlock(b, j, "relief"), r.relief)))) + inp(p + "shadow", r.shadow, "Shadow", dlFor(offer(PL.all, usedInBlock(b, j, "shadow"), r.shadow))) +
                 '<button class="dk-x" type="button" data-act="delr" data-i="' + i + '" data-j="' + j + '" aria-label="Remove row">&times;</button></div>';
             }).join("") + '<button class="btn small ghost" type="button" data-act="addr" data-i="' + i + '">+ Add a role</button>' +
-              '<div style="margin-top:8px"><label>Note for this group (prints under it)</label>' + inp("blocks." + i + ".note", b.note, "e.g. Jim leaves after event 30") + "</div></div>";
+              '<div style="margin-top:8px"><label>Note for this group (prints under it)</label>' + inp("blocks." + i + ".note", b.note, "e.g. (Name) needs to leave early") + "</div></div>";
         });
         html += '<div class="card"><label for="dk-add" class="small muted">Add another group of events, or a break</label><div class="btn-row" style="margin-top:4px"><select id="dk-add" style="max-width:220px">' +
           Object.keys(TPL).map(function (k) { return '<option value="' + k + '">' + TPL[k].label + "</option>"; }).join("") + '</select><button class="btn small coord" type="button" data-act="addb">+ Add</button></div>' +
