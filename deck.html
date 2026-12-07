@@ -77,9 +77,10 @@
     blank: { label: "Blank", rows: [["DR", ""]] }
   };
   var ROLES = ["DR", "SR", "Relay 1-4", "Relay 4-1", "Relay 5-8", "Relay 8-5", "Relay Start End 1-8", "Relay Start End 8-1", "Relay Turn End 1-8", "Relay Turn End 8-1", "Watch Turns", "ST Start End 1-4", "ST Start End 5-8", "ST Turn End 1-4", "ST Turn End 5-8", "ST Relief", "ST Start End Relief", "ST Turn End Relief"];
+  function roleName(r) { return r === "DR" ? "Deck Ref" : r === "SR" ? "Starter" : r; }   // saved decks keep the short codes; only the wording changes
   function roleSel(path, val, other) {
     var isOther = other || (val && ROLES.indexOf(val) < 0);
-    var o = '<option value="">Role...</option>' + ROLES.map(function (r) { return '<option' + (r === val ? " selected" : "") + ">" + r + "</option>"; }).join("") +
+    var o = '<option value="">Role...</option>' + ROLES.map(function (r) { return '<option value="' + r + '"' + (r === val ? " selected" : "") + ">" + roleName(r) + "</option>"; }).join("") +
       '<option value="__other__"' + (isOther ? " selected" : "") + ">Other (type it in)</option>";
     return '<div><select data-rolesel="' + path + '">' + o + "</select>" + (isOther ? '<input data-p="' + path + '" value="' + esc(ROLES.indexOf(val) < 0 ? val : "") + '" placeholder="Type the role" style="margin-top:4px"><button type="button" class="btn small ghost" data-act="backrole" data-path="' + path + '" style="margin-top:4px">Cancel - back to the list</button>' : "") + "</div>";
   }
@@ -293,7 +294,7 @@
           var rows = b.rows.length ? b.rows : [{ role: "", who: "", relief: "", shadow: "" }], rs = rows.length + ((b.note || "").trim() ? 1 : 0);
           rows.forEach(function (r, j) {
             h += "<tr" + (j === 0 ? ' class="grp"' : "") + ">" + (j === 0 ? '<td rowspan="' + rs + '">' + esc(b.num) + '</td><td rowspan="' + rs + '">' + esc(b.name) + '</td><td rowspan="' + rs + '">' + esc(clockM(cc.st[i])) + '</td><td rowspan="' + rs + '">' + (d[i] == null ? "" : hm(d[i])) + "</td>" : "") +
-              "<td>" + esc(r.role) + "</td><td>" + esc((r.role === "DR" || r.role === "SR") && r.relief ? r.relief : r.who) + "</td><td" + (/^(ST |Relay|Watch Turns)/.test(r.role || "") ? ' class="na"' : "") + ">" + esc((r.role === "DR" || r.role === "SR") && r.relief ? "" : /^(ST |Relay|Watch Turns)/.test(r.role || "") ? "" : r.relief) + "</td><td>" + esc(r.shadow) + "</td></tr>";
+              "<td>" + esc(roleName(r.role)) + "</td><td>" + esc((r.role === "DR" || r.role === "SR") && r.relief ? r.relief : r.who) + "</td><td" + (/^(ST |Relay|Watch Turns)/.test(r.role || "") ? ' class="na"' : "") + ">" + esc((r.role === "DR" || r.role === "SR") && r.relief ? "" : /^(ST |Relay|Watch Turns)/.test(r.role || "") ? "" : r.relief) + "</td><td>" + esc(r.shadow) + "</td></tr>";
           });
           if ((b.note || "").trim()) h += '<tr class="nt"><td colspan="4" class="lo" style="font-style:italic">Note: ' + esc(b.note) + "</td></tr>";
         });
