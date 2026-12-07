@@ -71,11 +71,12 @@
   var TPL = {
     brk: { label: "Break (no officials needed)", rows: [] },
     relay: { label: "Relays", rows: [["DR", ""], ["SR", ""], ["Relay 1-4", ""], ["Relay 4-1", ""], ["Relay 5-8", ""], ["Relay 8-5", ""], ["Watch Turns", ""]] },
+    relay8: { label: "Relays (short on officials: 1-8 and 8-1)", rows: [["DR", ""], ["SR", ""], ["Relay Start End 1-8", ""], ["Relay Start End 8-1", ""], ["Relay Turn End 1-8", ""], ["Relay Turn End 8-1", ""]] },
     free: { label: "Freestyle / other", rows: [["DR", ""], ["SR", ""], ["Watch Turns", "Rotate"]] },
     strokes: { label: "Strokes", rows: [["DR", ""], ["SR", ""], ["ST Start End 1-4", ""], ["ST Start End 5-8", ""], ["ST Turn End 1-4", ""], ["ST Turn End 5-8", ""], ["ST Relief", ""]] },
     blank: { label: "Blank", rows: [["DR", ""]] }
   };
-  var ROLES = ["DR", "SR", "Relay 1-4", "Relay 4-1", "Relay 5-8", "Relay 8-5", "Watch Turns", "ST Start End 1-4", "ST Start End 5-8", "ST Turn End 1-4", "ST Turn End 5-8", "ST Relief", "ST Start End Relief", "ST Turn End Relief"];
+  var ROLES = ["DR", "SR", "Relay 1-4", "Relay 4-1", "Relay 5-8", "Relay 8-5", "Relay Start End 1-8", "Relay Start End 8-1", "Relay Turn End 1-8", "Relay Turn End 8-1", "Watch Turns", "ST Start End 1-4", "ST Start End 5-8", "ST Turn End 1-4", "ST Turn End 5-8", "ST Relief", "ST Start End Relief", "ST Turn End Relief"];
   function roleSel(path, val, other) {
     var isOther = other || (val && ROLES.indexOf(val) < 0);
     var o = '<option value="">Role...</option>' + ROLES.map(function (r) { return '<option' + (r === val ? " selected" : "") + ">" + r + "</option>"; }).join("") +
