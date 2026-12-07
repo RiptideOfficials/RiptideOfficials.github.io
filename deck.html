@@ -355,6 +355,10 @@
       app.addEventListener("change", function (e) { var p = e.target.getAttribute && e.target.getAttribute("data-p"); if (p && /^blocks\.\d+\.rows\.\d+\.(who|relief|shadow)$/.test(p)) refreshNameLists(); });
       app.addEventListener("change", function (e) {   // times and break lengths ripple into later groups, so redraw once the box is left
         var p = e.target.getAttribute && e.target.getAttribute("data-p");
+        if (p && /^st\.[ac]\.\d+\.[ln]$/.test(p)) {   // Start End / Turn End lists changed: the ST rows above follow them again
+          deckOf(cur).blocks.forEach(function (b) { b.rows.forEach(function (r) { if (/^ST (Start|Turn) End \d/.test(r.role || "")) { r.who = ""; r.auto = ""; r.noauto = false; r.whoOther = false; } }); });
+          save();
+        }
         if (p && /(\.len|\.start|^end|^st\..*\.[ln]$)/.test(p)) draw();
       });
       app.addEventListener("click", function (e) {
