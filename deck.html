@@ -216,7 +216,7 @@
           if (!(/^ST /.test(r.role || "") || isDR) || r.whoOther) return;
           if (r.who && r.who !== r.auto) return;          // changed by hand
           if (!r.who && r.noauto) return;                  // cleared by hand
-          var v = isFl ? ((asg.sessions[cur][RELK[r.role]] || []).map(cleanName).filter(Boolean).join(" / ") || (r.role === "ST Relief" ? D.st.b.map(function (it) { return (it.n || "").trim(); }).filter(Boolean).join(" / ") : "")) : isDR ? ((asg.sessions[cur][ak] || []).map(cleanName).filter(Boolean).join(" / ")) : stDefault(r, D, usedInBlock(b, j, "who"));
+          var v = isFl ? ((asg.sessions[cur][RELK[r.role]] || []).map(cleanName).filter(Boolean).join(" / ") || (r.role === "ST Relief" ? D.st.b.map(function (it) { return (it.n || "").trim(); }).filter(Boolean).join(" / ") : "")) : isDR ? ((asg.sessions[cur][ak] || []).map(cleanName).filter(Boolean).join(" / ")) : stDefault(r, D, {});   // names in the Stroke & Turn lists always fill their rows, even if the person also works another role
           if (v !== (r.who || "")) { r.who = v; changed = true; }
           r.auto = v;
         }); });
