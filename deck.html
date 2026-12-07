@@ -342,6 +342,16 @@
         row.auto = ""; row.noauto = !e.target.value;
         draw(); save();
       });
+      function refreshNameLists() {   // as names are placed, every other name box offers fewer people (no redraw, so typing is not interrupted)
+        var D = deckOf(cur);
+        Array.prototype.forEach.call(app.querySelectorAll("input[data-p][list]"), function (inp) {
+          var mp = inp.getAttribute("data-p").match(/^blocks\.(\d+)\.rows\.(\d+)\.(who|relief|shadow)$/), dl = document.getElementById(inp.getAttribute("list"));
+          if (!mp || !dl) return;
+          var b = D.blocks[+mp[1]], r = b.rows[+mp[2]], pool = mp[3] === "shadow" ? PL.all : PL[roleKey(r.role)];
+          dl.innerHTML = offer(pool, usedInBlock(b, +mp[2], mp[3]), r[mp[3]]).map(function (x) { return '<option value="' + esc(x) + '">'; }).join("");
+        });
+      }
+      app.addEventListener("change", function (e) { var p = e.target.getAttribute && e.target.getAttribute("data-p"); if (p && /^blocks\.\d+\.rows\.\d+\.(who|relief|shadow)$/.test(p)) refreshNameLists(); });
       app.addEventListener("change", function (e) {   // times and break lengths ripple into later groups, so redraw once the box is left
         var p = e.target.getAttribute && e.target.getAttribute("data-p");
         if (p && /(\.len|\.start|^end|^st\..*\.[ln]$)/.test(p)) draw();
