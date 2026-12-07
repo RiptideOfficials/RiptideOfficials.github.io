@@ -271,7 +271,7 @@
         html += '<div class="card"><label for="dk-add" class="small muted">Add another group of events, or a break</label><div class="btn-row" style="margin-top:4px"><select id="dk-add" style="max-width:220px">' +
           Object.keys(TPL).map(function (k) { return '<option value="' + k + '">' + TPL[k].label + "</option>"; }).join("") + '</select><button class="btn small coord" type="button" data-act="addb">+ Add</button></div>' +
           '<div style="max-width:190px;margin-top:12px"><label class="small muted">End time (last event done)</label>' + inp("end", D.end, "", ' type="time" style="width:100%;font:inherit;padding:7px 8px;border:1px solid #b9c7d4;border-radius:6px"') + "</div></div>" +
-          '<div class="card"><h2 style="margin-top:0">Stroke &amp; Turn</h2><div class="dk-st">' + stCol("a", "Start End ST", D) + stCol("b", "Relief", D, true) + stCol("c", "Turn End ST", D) + stCol("d", "Apprentice", D, true) + "</div></div>" +
+          '<div class="card"><h2 style="margin-top:0">Stroke &amp; Turn <button class="btn small coord" type="button" data-act="sync" style="margin-left:10px;vertical-align:middle">&#8635; Update names above</button></h2><div class="dk-st">' + stCol("a", "Start End ST", D) + stCol("b", "Relief", D, true) + stCol("c", "Turn End ST", D) + stCol("d", "Apprentice", D, true) + "</div></div>" +
           '<div class="card"><h2 style="margin-top:0">Notes</h2><label class="small muted" for="dk-note">Someone leaving early, coming late, etc. This prints on the sheet.</label><textarea data-p="note" id="dk-note" rows="3" style="width:100%;font:inherit;padding:7px 8px;border:1px solid #b9c7d4;border-radius:6px">' + esc(D.note || "") + "</textarea></div>" +
           DLS.join("") +
           '<div class="btn-row"><button class="btn green" type="button" data-act="print">Print (1 page)</button><button class="btn ghost" type="button" data-act="close">Close</button><span id="dk-status" class="muted" role="status"></span></div>';
@@ -368,6 +368,10 @@
         if (act === "backrole" || act === "backwho") {   // leave "Other" and go back to the drop-down
           var pp = t.getAttribute("data-path").split("."), rw = D.blocks[+pp[1]].rows[+pp[3]];
           if (act === "backrole") { rw.other = false; rw.role = ""; } else { rw.whoOther = false; rw.who = ""; }
+          draw(); save(); return;
+        }
+        if (act === "sync") {   // pull the Stroke & Turn lists back up into the ST rows of every group
+          deckOf(cur).blocks.forEach(function (b) { b.rows.forEach(function (r) { if (/^ST (Start|Turn) End \d/.test(r.role || "")) { r.who = ""; r.auto = ""; r.noauto = false; r.whoOther = false; } }); });
           draw(); save(); return;
         }
         if (act === "print") { printSheet(); return; }
