@@ -331,7 +331,7 @@
       app.addEventListener("change", function (e) {   // role drop-down: a normal role, or Other to type a one-off
         var rp = e.target.getAttribute && e.target.getAttribute("data-rolesel"); if (!rp) return;
         var D = deckOf(cur), parts = rp.split("."), row = D.blocks[+parts[1]].rows[+parts[3]];
-        if (e.target.value === "__other__") { row.other = true; row.role = ""; } else { row.other = false; row.role = e.target.value; }
+        if (e.target.value === "__other__") { row.other = true; row.role = ""; } else { row.other = false; row.role = e.target.value; if (row.role === "Watch Turns" && !row.who) row.who = "Rotate"; }
         draw(); save();
       });
       app.addEventListener("input", function (e) {
