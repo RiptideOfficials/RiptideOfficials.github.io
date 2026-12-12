@@ -171,15 +171,18 @@
           var cert = c.cert;
           if (c.ps) { var f = c.ps.filter(function (x) { return x.i === i; })[0]; cert = f ? (f.work || []).join(" ").toLowerCase() : ""; }
           var wm = c.cert; add("all", c.name); if (/stroke/.test(cert)) add("st", c.name); if (/deck/.test(cert)) add("dr", c.name); if (/starter/.test(cert)) add("sr", c.name); });
-        R.WHOLE_GROUPS.forEach(function (g) { asg.whole[g.key].forEach(function (v) { add("all", v); }); });
+        var asgAll = [];
+        R.WHOLE_GROUPS.forEach(function (g) { asg.whole[g.key].forEach(function (v) { add("all", v); asgAll.push(cleanName(v)); }); });
         var A = asg.sessions[i];
-        R.SESSION_GROUPS.forEach(function (g) { (A[g.key] || []).forEach(function (v) { add("all", v); }); });
+        R.SESSION_GROUPS.forEach(function (g) { (A[g.key] || []).forEach(function (v) { add("all", v); asgAll.push(cleanName(v)); }); });
         var stAsg = (A.strokeTurn || []).concat(A.reliefStrokeTurn || [], A.reliefStartEnd || [], A.reliefTurnEnd || []);
         if (stAsg.length) P.st = [];   // once Stroke & Turn are assigned, only the assigned people are offered (someone taken off the assignments drops out here)
         stAsg.forEach(function (v) { add("st", v); });
         (A.deckRef || []).concat(A.reliefDeckRef || []).forEach(function (v) { add("dr", v); });
         (A.leadStarter || []).concat(A.reliefStarter || []).forEach(function (v) { add("sr", v); });
         var adm = (asg.whole.admin || []).map(cleanName);   // the Admin Official is at the desk, not on deck
+        var working = asgAll.filter(function (x) { return x && adm.indexOf(x) < 0; });
+        if (working.length) P.all = P.all.filter(function (x) { return working.indexOf(x) >= 0; });   // once people are assigned, the general lists offer only those working this session (someone taken off the assignments drops out)
         ["all", "st", "dr", "sr"].forEach(function (k) { P[k] = P[k].filter(function (x) { return adm.indexOf(x) < 0; }); });
         ["all", "st", "dr", "sr"].forEach(function (k) { P[k].sort(); if (!P[k].length && k !== "all") P[k] = P.all.slice(); });
         return P;
@@ -267,7 +270,7 @@
             '<div class="dk-row dk-head"><span>Role</span><span>Assigned</span><span>Relief</span><span>Shadow</span><span></span></div>' +
             b.rows.map(function (r, j) {
               var p = "blocks." + i + ".rows." + j + ".";
-              return '<div class="dk-row">' + roleSel(p + "role", r.role, r.other) + (whoSel(p + "who", r, D, usedInBlock(b, j, "who")) || inp(p + "who", r.who, "Name(s)", dlFor(offer(PL[roleKey(r.role)], usedInBlock(b, j, "who", r.role), r.who)))) + (/^(ST |Relay|Watch Turns)/.test(r.role || "") ? "<div></div>" : inp(p + "relief", r.relief, "Relief", dlFor(offer(PL[roleKey(r.role)], usedInBlock(b, j, "relief"), r.relief)))) + inp(p + "shadow", r.shadow, "Shadow", dlFor(offer(PL.all, usedInBlock(b, j, "shadow"), r.shadow))) +
+              return '<div class="dk-row">' + roleSel(p + "role", r.role, r.other) + (whoSel(p + "who", r, D, usedInBlock(b, j, "who")) || inp(p + "who", r.who, "Name(s)", dlFor((r.role === "Watch Turns" ? ["Rotate"] : []).concat(offer(PL[roleKey(r.role)], usedInBlock(b, j, "who", r.role), r.who))))) + (/^(ST |Relay|Watch Turns)/.test(r.role || "") ? "<div></div>" : inp(p + "relief", r.relief, "Relief", dlFor(offer(PL[roleKey(r.role)], usedInBlock(b, j, "relief"), r.relief)))) + inp(p + "shadow", r.shadow, "Shadow", dlFor(offer(PL.all, usedInBlock(b, j, "shadow"), r.shadow))) +
                 '<button class="dk-x" type="button" data-act="delr" data-i="' + i + '" data-j="' + j + '" aria-label="Remove row">&times;</button></div>';
             }).join("") + '<button class="btn small ghost" type="button" data-act="addr" data-i="' + i + '">+ Add a role</button>' +
               '<div style="margin-top:8px"><label>Note for this group (prints under it)</label>' + inp("blocks." + i + ".note", b.note, "e.g. (Name) needs to leave early") + "</div></div>";
@@ -353,7 +356,7 @@
           var mp = inp.getAttribute("data-p").match(/^blocks\.(\d+)\.rows\.(\d+)\.(who|relief|shadow)$/), dl = document.getElementById(inp.getAttribute("list"));
           if (!mp || !dl) return;
           var b = D.blocks[+mp[1]], r = b.rows[+mp[2]], pool = mp[3] === "shadow" ? PL.all : PL[roleKey(r.role)];
-          dl.innerHTML = offer(pool, usedInBlock(b, +mp[2], mp[3], r.role), r[mp[3]]).map(function (x) { return '<option value="' + esc(x) + '">'; }).join("");
+          dl.innerHTML = (r.role === "Watch Turns" && mp[3] === "who" ? ["Rotate"] : []).concat(offer(pool, usedInBlock(b, +mp[2], mp[3], r.role), r[mp[3]])).map(function (x) { return '<option value="' + esc(x) + '">'; }).join("");
         });
       }
       app.addEventListener("change", function (e) { var p = e.target.getAttribute && e.target.getAttribute("data-p"); if (p && /^blocks\.\d+\.rows\.\d+\.(who|relief|shadow)$/.test(p)) refreshNameLists(); });
