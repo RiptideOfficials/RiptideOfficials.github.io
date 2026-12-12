@@ -174,7 +174,9 @@
         R.WHOLE_GROUPS.forEach(function (g) { asg.whole[g.key].forEach(function (v) { add("all", v); }); });
         var A = asg.sessions[i];
         R.SESSION_GROUPS.forEach(function (g) { (A[g.key] || []).forEach(function (v) { add("all", v); }); });
-        (A.strokeTurn || []).concat(A.reliefStrokeTurn || [], A.reliefStartEnd || [], A.reliefTurnEnd || []).forEach(function (v) { add("st", v); });
+        var stAsg = (A.strokeTurn || []).concat(A.reliefStrokeTurn || [], A.reliefStartEnd || [], A.reliefTurnEnd || []);
+        if (stAsg.length) P.st = [];   // once Stroke & Turn are assigned, only the assigned people are offered (someone taken off the assignments drops out here)
+        stAsg.forEach(function (v) { add("st", v); });
         (A.deckRef || []).concat(A.reliefDeckRef || []).forEach(function (v) { add("dr", v); });
         (A.leadStarter || []).concat(A.reliefStarter || []).forEach(function (v) { add("sr", v); });
         var adm = (asg.whole.admin || []).map(cleanName);   // the Admin Official is at the desk, not on deck
