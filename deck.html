@@ -338,7 +338,8 @@
         draw(); save();
       });
       // a name box with a name in it only offers matching names; blank it while it has focus so the arrow shows everyone, and put the name back if nothing was picked or typed
-      app.addEventListener("focusin", function (e) { var t = e.target; if (t.tagName === "INPUT" && t.getAttribute("list") && t.value) { t._prev = t.value; t._dirty = false; t.value = ""; } });
+      app.addEventListener("focusin", function (e) { var t = e.target; if (t.tagName === "INPUT" && t.getAttribute("list") && t.value) { t._prev = t.value; t._dirty = false; t.placeholder = t.value; t.value = ""; } });
+      app.addEventListener("keydown", function (e) { var t = e.target; if ((e.key === "Backspace" || e.key === "Delete") && t.tagName === "INPUT" && t._prev !== undefined && !t.value) { t._dirty = true; t.dispatchEvent(new Event("input", { bubbles: true })); } });   // Delete on the blanked box clears that name
       app.addEventListener("focusout", function (e) { var t = e.target; if (t.tagName === "INPUT" && t.getAttribute("list") && t._prev !== undefined) { if (!t._dirty && !t.value) t.value = t._prev; t._prev = undefined; } });
       app.addEventListener("input", function (e) {
         e.target._dirty = true; var p = e.target.getAttribute && e.target.getAttribute("data-p"); if (!p) return;
