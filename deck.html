@@ -93,7 +93,13 @@
     if (val && L.indexOf(val) < 0) o += "<option selected>" + esc(val) + "</option>";   // keeps anything typed before
     return '<select data-p="' + path + '">' + o + "</select>";
   }
+  function eNames(D, role) {   // names typed in the "Other" list with this exact role label
+    var want = String(role || "").trim().toLowerCase(), list = []; if (!want) return "";
+    ((D.st || {}).e || []).forEach(function (it) { var nm = (it.n || "").trim(); if (nm && String(it.l || "").trim().toLowerCase() === want && list.indexOf(nm) < 0) list.push(nm); });
+    return list.join(" / ");
+  }
   function stDefault(r, D, used) {   // the name(s) from the Stroke & Turn lists that belong in this ST role
+    var eN = eNames(D, r.role); if (eN) return eN;
     var key = /^ST (Start End|Walk) \d/.test(r.role || "") ? "a" : /^ST Turn End \d/.test(r.role || "") ? "c" : null; if (!key) return "";
     var rng = ((r.role || "").match(/\d-\d/) || [""])[0], list = [];
     D.st[key].forEach(function (it) { var nm = (it.n || "").trim(); if (nm && !(used || {})[nm] && list.indexOf(nm) < 0 && (it.l || "").replace(/\s/g, "").indexOf(rng) >= 0) list.push(nm); });
@@ -226,7 +232,7 @@
           }
           b.rows.forEach(function (r, j) {
           var isFl = !!RELK[r.role], isDR = r.role === "DR" || r.role === "SR" || isFl, ak = r.role === "SR" ? "leadStarter" : "deckRef";
-          if (!(/^ST /.test(r.role || "") || isDR) || r.whoOther) return;
+          if (!(/^ST /.test(r.role || "") || isDR || eNames(D, r.role)) || r.whoOther) return;
           if (r.who && r.who !== r.auto) return;          // changed by hand
           if (!r.who && r.noauto) return;                  // cleared by hand
           var v = isFl ? ((asg.sessions[cur][RELK[r.role]] || []).map(cleanName).filter(Boolean).join(" / ") || (r.role === "ST Relief" ? D.st.b.map(function (it) { return (it.n || "").trim(); }).filter(Boolean).join(" / ") : "")) : isDR ? ((asg.sessions[cur][ak] || []).map(cleanName).filter(Boolean).join(" / ")) : stDefault(r, D, {});   // names in the Stroke & Turn lists always fill their rows, even if the person also works another role
