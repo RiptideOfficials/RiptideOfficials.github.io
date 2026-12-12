@@ -86,7 +86,7 @@
   var ROLES = ["DR", "SR", "Relay 1-4", "Relay 4-1", "Relay 5-8", "Relay 8-5", "Relay Start End 1-8", "Relay Start End 8-1", "Relay Turn End 1-8", "Relay Turn End 8-1", "Watch Turns", "ST Start End 1-4", "ST Start End 5-8", "ST Start End 1-8", "ST Turn End 1-4", "ST Turn End 5-8", "ST Turn End 1-8", "ST Walk 1-4", "ST Walk 5-8", "ST Relief", "ST Start End Relief", "ST Turn End Relief"];
   function roleName(r) { return r === "DR" ? "Deck Ref" : r === "SR" ? "Starter" : r; }   // saved decks keep the short codes; only the wording changes
   function blockKind(b) {   // what kind of group: decides which roles the drop-down offers
-    if (b.kind) return b.kind;
+    if (b.kind) return b.kind === "any" ? "" : b.kind;
     var rl = (b.rows || []).map(function (r) { return r.role || ""; }), rly = rl.some(function (x) { return /^Relay/.test(x); }), st = rl.some(function (x) { return /^ST /.test(x); }), wt = rl.indexOf("Watch Turns") >= 0;
     return rly && st ? "medley" : rly ? "relay" : st ? "stroke" : wt ? "free" : "";
   }
@@ -306,7 +306,8 @@
             '</div><div><label>Start time</label>' + inp("blocks." + i + ".start", b.start, "", ' type="time"') + '</div></div>' +
             '<p style="margin:8px 0 0">Total time: <span class="dk-tot" data-tot="' + i + '">' + (d[i] == null ? "--" : hm(d[i])) + '</span> ' + (stx[i] != null && !b.start ? '<span class="muted small">starts at ' + clockM(stx[i]) + ' (after the break)</span> ' : "") +
             '<button class="btn small ghost" type="button" data-act="up" data-i="' + i + '">&uarr;</button> <button class="btn small ghost" type="button" data-act="dn" data-i="' + i + '">&darr;</button> ' +
-            '<button class="btn small ghost" type="button" data-act="delb" data-i="' + i + '">Remove group</button></p>' +
+            '<button class="btn small ghost" type="button" data-act="delb" data-i="' + i + '">Remove group</button> ' +
+            '<select data-kind="' + i + '" aria-label="Group type" style="font:inherit;padding:5px;border:1px solid #b9c7d4;border-radius:6px"><option value="">Type: any role</option>' + [["relay", "Type: Free relay"], ["medley", "Type: Medley relay"], ["stroke", "Type: Stroke"], ["free", "Type: Freestyle"]].map(function (k) { return '<option value="' + k[0] + '"' + (blockKind(b) === k[0] ? " selected" : "") + ">" + k[1] + "</option>"; }).join("") + "</select></p>" +
             '<div class="dk-row dk-head"><span>Role</span><span>Assigned</span><span>Relief</span><span>Shadow</span><span></span></div>' +
             b.rows.map(function (r, j) {
               var p = "blocks." + i + ".rows." + j + ".";
@@ -382,6 +383,10 @@
         var done = function () { document.body.classList.remove("pa"); window.removeEventListener("afterprint", done); };
         window.addEventListener("afterprint", done); window.print();
       }
+      app.addEventListener("change", function (e) {   // group type: changes which roles the drop-downs offer; the rows themselves are not touched
+        var ki = e.target.getAttribute && e.target.getAttribute("data-kind"); if (ki === null || ki === undefined) return;
+        deckOf(cur).blocks[+ki].kind = e.target.value || "any"; draw(); save();
+      });
       app.addEventListener("change", function (e) {   // role drop-down: a normal role, or Other to type a one-off
         var rp = e.target.getAttribute && e.target.getAttribute("data-rolesel"); if (!rp) return;
         var D = deckOf(cur), parts = rp.split("."), row = D.blocks[+parts[1]].rows[+parts[3]];
