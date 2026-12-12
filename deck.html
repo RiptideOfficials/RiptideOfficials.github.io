@@ -80,7 +80,7 @@
     strokes2: { label: "Strokes (only 2 Stroke & Turn: each walks a side, wall to wall)", rows: [["DR", ""], ["SR", ""], ["ST Walk 1-4", ""], ["ST Walk 5-8", ""]] },
     blank: { label: "Blank", rows: [["DR", ""]] }
   };
-  var ROLES = ["DR", "SR", "Relay 1-4", "Relay 4-1", "Relay 5-8", "Relay 8-5", "Relay Start End 1-8", "Relay Start End 8-1", "Relay Turn End 1-8", "Relay Turn End 8-1", "Watch Turns", "ST Start End 1-4", "ST Start End 5-8", "ST Turn End 1-4", "ST Turn End 5-8", "ST Walk 1-4", "ST Walk 5-8", "ST Relief", "ST Start End Relief", "ST Turn End Relief"];
+  var ROLES = ["DR", "SR", "Relay 1-4", "Relay 4-1", "Relay 5-8", "Relay 8-5", "Relay Start End 1-8", "Relay Start End 8-1", "Relay Turn End 1-8", "Relay Turn End 8-1", "Watch Turns", "ST Start End 1-4", "ST Start End 5-8", "ST Start End 1-8", "ST Turn End 1-4", "ST Turn End 5-8", "ST Turn End 1-8", "ST Walk 1-4", "ST Walk 5-8", "ST Relief", "ST Start End Relief", "ST Turn End Relief"];
   function roleName(r) { return r === "DR" ? "Deck Ref" : r === "SR" ? "Starter" : r; }   // saved decks keep the short codes; only the wording changes
   function roleSel(path, val, other) {
     var isOther = other || (val && ROLES.indexOf(val) < 0);
@@ -89,7 +89,7 @@
     return '<div><select data-rolesel="' + path + '">' + o + "</select>" + (isOther ? '<input data-p="' + path + '" value="' + esc(ROLES.indexOf(val) < 0 ? val : "") + '" placeholder="Type the role" style="margin-top:4px"><button type="button" class="btn small ghost" data-act="backrole" data-path="' + path + '" style="margin-top:4px">Cancel - back to the list</button>' : "") + "</div>";
   }
   function laneSel(path, val) {
-    var L = ["1-4", "5-8"], o = '<option value="">Lanes</option>' + L.map(function (x) { return "<option" + (x === val ? " selected" : "") + ">" + x + "</option>"; }).join("");
+    var L = ["1-4", "5-8", "1-8"], o = '<option value="">Lanes</option>' + L.map(function (x) { return "<option" + (x === val ? " selected" : "") + ">" + x + "</option>"; }).join("");
     if (val && L.indexOf(val) < 0) o += "<option selected>" + esc(val) + "</option>";   // keeps anything typed before
     return '<select data-p="' + path + '">' + o + "</select>";
   }
