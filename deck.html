@@ -75,18 +75,30 @@
   var meetId = new URLSearchParams(location.search).get("m");
   var TPL = {
     brk: { label: "Break (no officials needed)", rows: [] },
-    relay: { label: "Relay", rows: [["DR", ""], ["SR", ""], ["Relay 1-4", ""], ["Relay 4-1", ""], ["Relay 5-8", ""], ["Relay 8-5", ""], ["Watch Turns", ""]] },
-    relay8: { label: "Relay (short on officials: 1-8 and 8-1)", rows: [["DR", ""], ["SR", ""], ["Relay Start End 1-8", ""], ["Relay Start End 8-1", ""], ["Relay Turn End 1-8", ""], ["Relay Turn End 8-1", ""]] },
+    relay: { label: "Free relay (relay choices + Watch Turns)", rows: [["DR", ""], ["SR", ""], ["Relay 1-4", ""], ["Relay 4-1", ""], ["Relay 5-8", ""], ["Relay 8-5", ""], ["Watch Turns", ""]] },
+    relay8: { label: "Free relay (short on officials: 1-8 and 8-1)", rows: [["DR", ""], ["SR", ""], ["Relay Start End 1-8", ""], ["Relay Start End 8-1", ""], ["Relay Turn End 1-8", ""], ["Relay Turn End 8-1", ""]] },
     free: { label: "Freestyle (Deck Ref, Starter, Watch Turns)", rows: [["DR", ""], ["SR", ""], ["Watch Turns", "Rotate"]] },
     strokes: { label: "Stroke (fills Stroke & Turn names from the lists below)", rows: [["DR", ""], ["SR", ""], ["ST Start End 1-4", ""], ["ST Start End 5-8", ""], ["ST Turn End 1-4", ""], ["ST Turn End 5-8", ""], ["ST Relief", ""]] },
     strokes2: { label: "Strokes (only 2 Stroke & Turn: each walks a side, wall to wall)", rows: [["DR", ""], ["SR", ""], ["ST Walk 1-4", ""], ["ST Walk 5-8", ""]] },
+    medley: { label: "Medley relay (relay choices + Stroke & Turn)", rows: [["DR", ""], ["SR", ""], ["Relay 1-4", ""], ["Relay 4-1", ""], ["Relay 5-8", ""], ["Relay 8-5", ""], ["ST Start End 1-4", ""], ["ST Start End 5-8", ""], ["ST Turn End 1-4", ""], ["ST Turn End 5-8", ""]] },
     blank: { label: "Blank", rows: [["DR", ""]] }
   };
   var ROLES = ["DR", "SR", "Relay 1-4", "Relay 4-1", "Relay 5-8", "Relay 8-5", "Relay Start End 1-8", "Relay Start End 8-1", "Relay Turn End 1-8", "Relay Turn End 8-1", "Watch Turns", "ST Start End 1-4", "ST Start End 5-8", "ST Start End 1-8", "ST Turn End 1-4", "ST Turn End 5-8", "ST Turn End 1-8", "ST Walk 1-4", "ST Walk 5-8", "ST Relief", "ST Start End Relief", "ST Turn End Relief"];
   function roleName(r) { return r === "DR" ? "Deck Ref" : r === "SR" ? "Starter" : r; }   // saved decks keep the short codes; only the wording changes
-  function roleSel(path, val, other) {
+  function blockKind(b) {   // what kind of group: decides which roles the drop-down offers
+    if (b.kind) return b.kind;
+    var rl = (b.rows || []).map(function (r) { return r.role || ""; }), rly = rl.some(function (x) { return /^Relay/.test(x); }), st = rl.some(function (x) { return /^ST /.test(x); }), wt = rl.indexOf("Watch Turns") >= 0;
+    return rly && st ? "medley" : rly ? "relay" : st ? "stroke" : wt ? "free" : "";
+  }
+  function rolesFor(kind, val) {
+    var rly = ROLES.filter(function (r) { return /^Relay/.test(r); }), st = ROLES.filter(function (r) { return /^ST /.test(r); }), base = ["DR", "SR"], L;
+    L = kind === "relay" ? base.concat(rly, ["Watch Turns"]) : kind === "medley" ? base.concat(rly, st) : kind === "stroke" ? base.concat(st) : kind === "free" ? base.concat(["Watch Turns"]) : ROLES;
+    if (val && ROLES.indexOf(val) >= 0 && L.indexOf(val) < 0) L = L.concat([val]);
+    return L;
+  }
+  function roleSel(path, val, other, kind) {
     var isOther = other || (val && ROLES.indexOf(val) < 0);
-    var o = '<option value="">Role...</option>' + ROLES.map(function (r) { return '<option value="' + r + '"' + (r === val ? " selected" : "") + ">" + roleName(r) + "</option>"; }).join("") +
+    var o = '<option value="">Role...</option>' + rolesFor(kind, val).map(function (r) { return '<option value="' + r + '"' + (r === val ? " selected" : "") + ">" + roleName(r) + "</option>"; }).join("") +
       '<option value="__other__"' + (isOther ? " selected" : "") + ">Other (type it in)</option>";
     return '<div><select data-rolesel="' + path + '">' + o + "</select>" + (isOther ? '<input data-p="' + path + '" value="' + esc(ROLES.indexOf(val) < 0 ? val : "") + '" placeholder="Type the role" style="margin-top:4px"><button type="button" class="btn small ghost" data-act="backrole" data-path="' + path + '" style="margin-top:4px">Cancel - back to the list</button>' : "") + "</div>";
   }
@@ -135,7 +147,12 @@
     var seen = {}; rows = rows.filter(function (r) { var k = r[0].toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
     return any ? rows : null;   // only what is entered in the lists, no ST Relief row
   }
-  function mkBlock(t, D) { var tr = t === "strokes" ? stRowsFor(D) : null; return { type: t === "brk" ? "break" : "", num: "", name: t === "brk" ? "Break" : "", start: "", rows: (tr || TPL[t].rows).map(function (r) { return { role: r[0], who: r[1], relief: "", shadow: "" }; }) }; }
+  var KIND = { relay: "relay", relay8: "relay", medley: "medley", free: "free", strokes: "stroke", strokes2: "stroke" };
+  function mkBlock(t, D) {
+    var tr = t === "strokes" ? stRowsFor(D) : null;
+    if (t === "medley") { var sr = stRowsFor(D); if (sr) tr = TPL.medley.rows.filter(function (r) { return !/^ST /.test(r[0]); }).concat(sr.filter(function (r) { return /^ST /.test(r[0]) || !/^(DR|SR)$/.test(r[0]); })); }
+    return { type: t === "brk" ? "break" : "", kind: KIND[t] || "", num: "", name: t === "brk" ? "Break" : "", start: "", rows: (tr || TPL[t].rows).map(function (r) { return { role: r[0], who: r[1], relief: "", shadow: "" }; }) };
+  }
   function emptyDeck() { return { blocks: [mkBlock("free")], end: "", note: "", st: { a: [], b: [], c: [], d: [], e: [] } }; }
   function mins(t) { var p = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return p ? +p[1] * 60 + +p[2] : null; }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -292,7 +309,7 @@
             '<div class="dk-row dk-head"><span>Role</span><span>Assigned</span><span>Relief</span><span>Shadow</span><span></span></div>' +
             b.rows.map(function (r, j) {
               var p = "blocks." + i + ".rows." + j + ".";
-              return '<div class="dk-row">' + roleSel(p + "role", r.role, r.other) + (whoSel(p + "who", r, D, usedInBlock(b, j, "who")) || inp(p + "who", r.who, "Name(s)", dlFor(((r.role === "Watch Turns" ? ["Rotate"] : []).concat(offer(PL[roleKey(r.role)], usedInBlock(b, j, "who", r.role), r.who))), roleKey(r.role) === "st" ? [] : swapNames(b, j, offer(PL[roleKey(r.role)], usedInBlock(b, j, "who", r.role), r.who))))) + (/^(ST |Relay|Watch Turns)/.test(r.role || "") ? "<div></div>" : inp(p + "relief", r.relief, "Relief", dlFor(offer(PL[roleKey(r.role)], usedInBlock(b, j, "relief"), r.relief)))) + inp(p + "shadow", r.shadow, "Shadow", dlFor(offer(PL.all, usedInBlock(b, j, "shadow"), r.shadow))) +
+              return '<div class="dk-row">' + roleSel(p + "role", r.role, r.other, blockKind(b)) + (whoSel(p + "who", r, D, usedInBlock(b, j, "who")) || inp(p + "who", r.who, "Name(s)", dlFor(((r.role === "Watch Turns" ? ["Rotate"] : []).concat(offer(PL[roleKey(r.role)], usedInBlock(b, j, "who", r.role), r.who))), roleKey(r.role) === "st" ? [] : swapNames(b, j, offer(PL[roleKey(r.role)], usedInBlock(b, j, "who", r.role), r.who))))) + (/^(ST |Relay|Watch Turns)/.test(r.role || "") ? "<div></div>" : inp(p + "relief", r.relief, "Relief", dlFor(offer(PL[roleKey(r.role)], usedInBlock(b, j, "relief"), r.relief)))) + inp(p + "shadow", r.shadow, "Shadow", dlFor(offer(PL.all, usedInBlock(b, j, "shadow"), r.shadow))) +
                 '<button class="dk-x" type="button" data-act="delr" data-i="' + i + '" data-j="' + j + '" aria-label="Remove row">&times;</button></div>';
             }).join("") + '<button class="btn small ghost" type="button" data-act="addr" data-i="' + i + '">+ Add a role</button>' +
               '<div style="margin-top:8px"><label>Note for this group (prints under it)</label>' + inp("blocks." + i + ".note", b.note, "e.g. (Name) needs to leave early") + "</div></div>";
