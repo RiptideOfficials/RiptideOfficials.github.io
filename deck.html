@@ -133,7 +133,7 @@
     (st.c || []).forEach(function (it) { if ((it.n || "").trim()) { any = true; rows.push(["ST Turn End" + (it.l ? " " + it.l : ""), ""]); } });
     (st.e || []).forEach(function (it) { if ((it.n || "").trim() && (it.l || "").trim()) { any = true; rows.push([it.l.trim(), ""]); } });
     var seen = {}; rows = rows.filter(function (r) { var k = r[0].toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
-    return any ? rows.concat([["ST Relief", ""]]) : null;
+    return any ? rows : null;   // only what is entered in the lists, no ST Relief row
   }
   function mkBlock(t, D) { var tr = t === "strokes" ? stRowsFor(D) : null; return { type: t === "brk" ? "break" : "", num: "", name: t === "brk" ? "Break" : "", start: "", rows: (tr || TPL[t].rows).map(function (r) { return { role: r[0], who: r[1], relief: "", shadow: "" }; }) }; }
   function emptyDeck() { return { blocks: [mkBlock("free")], end: "", note: "", st: { a: [], b: [], c: [], d: [], e: [] } }; }
