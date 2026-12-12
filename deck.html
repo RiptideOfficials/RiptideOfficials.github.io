@@ -286,7 +286,7 @@
           '<div class="card"><h2 style="margin-top:0">Stroke &amp; Turn <button class="btn small coord" type="button" data-act="sync" style="margin-left:10px;vertical-align:middle">&#8635; Update names above</button></h2><div class="dk-st">' + stCol("a", "Start End ST", D) + stCol("b", "Relief", D, true) + stCol("c", "Turn End ST", D) + stCol("d", "Apprentice", D, true) + "</div></div>" +
           '<div class="card"><h2 style="margin-top:0">Notes</h2><label class="small muted" for="dk-note">Someone leaving early, coming late, etc. This prints on the sheet.</label><textarea data-p="note" id="dk-note" rows="3" style="width:100%;font:inherit;padding:7px 8px;border:1px solid #b9c7d4;border-radius:6px">' + esc(D.note || "") + "</textarea></div>" +
           DLS.join("") +
-          '<div class="btn-row"><button class="btn green" type="button" data-act="print">Print</button><select id="dk-fit" style="max-width:230px;font:inherit;padding:7px;border:1px solid #b9c7d4;border-radius:6px"><option value="1"' + fitSel("1") + '>Fit on 1 page</option><option value="2"' + fitSel("2") + '>Fit on 2 pages</option><option value="0"' + fitSel("0") + '>Full size (as many pages as needed)</option></select><button class="btn ghost" type="button" data-act="close">Close</button><span id="dk-status" class="muted" role="status"></span></div>';
+          '<div class="btn-row"><button class="btn green" type="button" data-act="print">Print</button><select id="dk-fit" style="max-width:230px;font:inherit;padding:7px;border:1px solid #b9c7d4;border-radius:6px"><option value="1"' + fitSel("1") + '>Fit on 1 page</option><option value="2"' + fitSel("2") + '>Fit on 2 pages</option><option value="0"' + fitSel("0") + '>Full size (as many pages as needed)</option></select><select id="dk-ori" style="max-width:150px;font:inherit;padding:7px;border:1px solid #b9c7d4;border-radius:6px"><option value="l"' + oriSel("l") + '>Landscape (sideways)</option><option value="p"' + oriSel("p") + '>Portrait (up and down)</option></select><button class="btn ghost" type="button" data-act="close">Close</button><span id="dk-status" class="muted" role="status"></span></div>';
         app.innerHTML = html;
       }
       function refreshTotals() {
@@ -294,6 +294,7 @@
         Array.prototype.forEach.call(app.querySelectorAll("[data-tot]"), function (el) { var v = d[+el.getAttribute("data-tot")]; el.textContent = v == null ? "--" : hm(v); });
       }
       app.addEventListener("change", function (e) { if (e.target.id === "dk-fit") { try { localStorage.setItem("dkfit", e.target.value); } catch (x) {} } });
+      function oriSel(v) { var c = "l"; try { c = localStorage.getItem("dkori") || "l"; } catch (e) {} return c === v ? " selected" : ""; }
       function fitSel(v) { var c = "1"; try { c = localStorage.getItem("dkfit") || "1"; } catch (e) {} return c === v ? " selected" : ""; }
       function printSheet() {
         var D = deckOf(cur), cc = calc(D), d = cc.d, x = n.sessions[cur];
@@ -329,15 +330,19 @@
         var sheet = document.getElementById("print-sheet"); if (!sheet) { sheet = document.createElement("div"); sheet.id = "print-sheet"; app.appendChild(sheet); }
         sheet.innerHTML = h; sheet.style.zoom = ""; sheet.style.width = "";
         var fitEl = document.getElementById("dk-fit"), pages = fitEl ? +fitEl.value : 0, z = 1;
+        var oriEl = document.getElementById("dk-ori"), port = !!oriEl && oriEl.value === "p", W = port ? 730 : 940;   // page width in px: 8.5in portrait or 11in landscape, less the side margins
+        try { if (oriEl) localStorage.setItem("dkori", oriEl.value); } catch (e) {}
+        var pg = document.getElementById("dk-pg"); if (!pg) { pg = document.createElement("style"); pg.id = "dk-pg"; document.head.appendChild(pg); }
+        pg.textContent = "@page{size:" + (port ? "portrait" : "landscape") + ";margin:.65in .4in}";
         try { if (fitEl) localStorage.setItem("dkfit", fitEl.value); } catch (e) {}
         if (pages) {   // shrink the sheet so it fits the chosen number of landscape pages (laid out wider, then zoomed down)
-          var avail = 6.3 * 96 * pages * (pages > 1 ? 0.92 : 1);
+          var avail = (port ? 9.2 : 6.3) * 96 * pages * (pages > 1 ? 0.92 : 1);
           for (var it = 0; it < 4; it++) {
-            sheet.style.cssText = "display:block;position:absolute;left:-9999px;top:0;width:" + (940 / z) + "px"; var ht = sheet.scrollHeight;
+            sheet.style.cssText = "display:block;position:absolute;left:-9999px;top:0;width:" + (W / z) + "px"; var ht = sheet.scrollHeight;
             var nz = Math.max(0.35, Math.min(1, avail / ht)); if (Math.abs(nz - z) < 0.01) break; z = nz;
           }
         }
-        sheet.style.cssText = ""; if (z < 1) { sheet.style.width = (940 / z) + "px"; sheet.style.zoom = String(z); }
+        sheet.style.cssText = ""; sheet.style.width = (W / z) + "px"; if (z < 1) sheet.style.zoom = String(z);
         document.body.classList.add("pa");
         var done = function () { document.body.classList.remove("pa"); window.removeEventListener("afterprint", done); };
         window.addEventListener("afterprint", done); window.print();
