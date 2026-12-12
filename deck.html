@@ -29,6 +29,8 @@
 .dk-st h3{font-size:.95rem;margin:0 0 6px}
 .dk-st .it{display:grid;grid-template-columns:92px minmax(0,1fr) 22px;gap:4px;margin:4px 0}
 .dk-st select{width:100%;box-sizing:border-box;font:inherit;padding:7px 2px 7px 6px;border:1px solid #b9c7d4;border-radius:6px;background:#fff;min-width:0}
+.dk-st .stwide{grid-column:1/-1}
+.dk-st .stwide .it{grid-template-columns:minmax(160px,260px) minmax(0,1fr) 22px}
 .dk-st .it.one{grid-template-columns:1fr 22px}
 @media(max-width:760px){.dk-top{grid-template-columns:1fr 1fr}.dk-top>div:nth-child(2){grid-column:1/-1;order:3}.dk-row{grid-template-columns:1fr 1fr;border-bottom:1px dashed #cfd9e3;padding-bottom:6px}.dk-row .dk-x{justify-self:end}.dk-st{grid-template-columns:1fr}}
 @page{size:landscape;margin:.65in .4in}
@@ -253,7 +255,7 @@
       }
       function inp(path, val, ph, extra) { return '<input data-p="' + path + '" value="' + esc(val || "") + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : "") + (extra || "") + ">"; }
       function stCol(key, title, D, one) {
-        return '<div><h3>' + title + "</h3>" + D.st[key].map(function (it, j) {
+        return '<div' + (key === "e" ? ' class="stwide"' : "") + '><h3>' + title + "</h3>" + D.st[key].map(function (it, j) {
           return '<div class="it' + (one ? " one" : "") + '">' + (one ? "" : key === "e" ? inp("st.e." + j + ".l", it.l, "Role", dlFor(ROLES.map(roleName))) : laneSel("st." + key + "." + j + ".l", it.l)) + inp("st." + key + "." + j + ".n", it.n, "Name", dlFor(offer(PL.st, usedInST(D, key, j), it.n))) + '<button class="dk-x" type="button" data-act="stdel" data-k="' + key + '" data-j="' + j + '" aria-label="Remove">&times;</button></div>';
         }).join("") + '<button class="btn small ghost" type="button" data-act="stadd" data-k="' + key + '">+ Add</button></div>';
       }
