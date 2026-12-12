@@ -94,8 +94,8 @@
     return '<select data-p="' + path + '">' + o + "</select>";
   }
   function eNames(D, role) {   // names typed in the "Other" list with this exact role label
-    var want = String(role || "").trim().toLowerCase(), list = []; if (!want) return "";
-    ((D.st || {}).e || []).forEach(function (it) { var nm = (it.n || "").trim(); if (nm && String(it.l || "").trim().toLowerCase() === want && list.indexOf(nm) < 0) list.push(nm); });
+    var want = String(role || "").trim().toLowerCase(), want2 = roleName(role).toLowerCase(), list = []; if (!want) return "";
+    ((D.st || {}).e || []).forEach(function (it) { var nm = (it.n || "").trim(); if (nm && [want, want2].indexOf(String(it.l || "").trim().toLowerCase()) >= 0 && list.indexOf(nm) < 0) list.push(nm); });
     return list.join(" / ");
   }
   function stDefault(r, D, used) {   // the name(s) from the Stroke & Turn lists that belong in this ST role
@@ -254,7 +254,7 @@
       function inp(path, val, ph, extra) { return '<input data-p="' + path + '" value="' + esc(val || "") + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : "") + (extra || "") + ">"; }
       function stCol(key, title, D, one) {
         return '<div><h3>' + title + "</h3>" + D.st[key].map(function (it, j) {
-          return '<div class="it' + (one ? " one" : "") + '">' + (one ? "" : key === "e" ? inp("st.e." + j + ".l", it.l, "Role") : laneSel("st." + key + "." + j + ".l", it.l)) + inp("st." + key + "." + j + ".n", it.n, "Name", dlFor(offer(PL.st, usedInST(D, key, j), it.n))) + '<button class="dk-x" type="button" data-act="stdel" data-k="' + key + '" data-j="' + j + '" aria-label="Remove">&times;</button></div>';
+          return '<div class="it' + (one ? " one" : "") + '">' + (one ? "" : key === "e" ? inp("st.e." + j + ".l", it.l, "Role", dlFor(ROLES.map(roleName))) : laneSel("st." + key + "." + j + ".l", it.l)) + inp("st." + key + "." + j + ".n", it.n, "Name", dlFor(offer(PL.st, usedInST(D, key, j), it.n))) + '<button class="dk-x" type="button" data-act="stdel" data-k="' + key + '" data-j="' + j + '" aria-label="Remove">&times;</button></div>';
         }).join("") + '<button class="btn small ghost" type="button" data-act="stadd" data-k="' + key + '">+ Add</button></div>';
       }
       function draw() {
