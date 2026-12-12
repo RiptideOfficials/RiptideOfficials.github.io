@@ -186,9 +186,9 @@
       var DLS = [], DLN = 0, PL = { all: [], st: [], dr: [], sr: [] };
       function dlFor(names) { var id = "dl" + (++DLN); DLS.push('<datalist id="' + id + '">' + names.map(function (x) { return '<option value="' + esc(x) + '">'; }).join("") + "</datalist>"); return ' list="' + id + '"'; }
       function splitNames(v) { return String(v || "").split(/\s*\/\s*/).map(cleanName).filter(Boolean); }
-      function usedInBlock(b, skipRow, skipField) {   // people already placed somewhere in this group of events
-        var u = {};
-        b.rows.forEach(function (r, j) { ["who", "relief", "shadow"].forEach(function (f) { if (j === skipRow && f === skipField) return; splitNames(r[f]).forEach(function (n) { u[n] = 1; }); }); });
+      function usedInBlock(b, skipRow, skipField, role) {   // people already placed somewhere in this group of events
+        var u = {}, rly = /^(Relay|Watch Turns)/.test(role || "");   // relay takeoff / watch turns: anyone can do it, even the starter or an ST; only other takeoff rows count as taken
+        b.rows.forEach(function (r, j) { if (rly && !/^(Relay|Watch Turns)/.test(r.role || "")) return; ["who", "relief", "shadow"].forEach(function (f) { if (j === skipRow && f === skipField) return; splitNames(r[f]).forEach(function (n) { u[n] = 1; }); }); });
         return u;
       }
       function usedInST(D, skipKey, skipJ) {
@@ -265,7 +265,7 @@
             '<div class="dk-row dk-head"><span>Role</span><span>Assigned</span><span>Relief</span><span>Shadow</span><span></span></div>' +
             b.rows.map(function (r, j) {
               var p = "blocks." + i + ".rows." + j + ".";
-              return '<div class="dk-row">' + roleSel(p + "role", r.role, r.other) + (whoSel(p + "who", r, D, usedInBlock(b, j, "who")) || inp(p + "who", r.who, "Name(s)", dlFor(offer(PL[roleKey(r.role)], usedInBlock(b, j, "who"), r.who)))) + (/^(ST |Relay|Watch Turns)/.test(r.role || "") ? "<div></div>" : inp(p + "relief", r.relief, "Relief", dlFor(offer(PL[roleKey(r.role)], usedInBlock(b, j, "relief"), r.relief)))) + inp(p + "shadow", r.shadow, "Shadow", dlFor(offer(PL.all, usedInBlock(b, j, "shadow"), r.shadow))) +
+              return '<div class="dk-row">' + roleSel(p + "role", r.role, r.other) + (whoSel(p + "who", r, D, usedInBlock(b, j, "who")) || inp(p + "who", r.who, "Name(s)", dlFor(offer(PL[roleKey(r.role)], usedInBlock(b, j, "who", r.role), r.who)))) + (/^(ST |Relay|Watch Turns)/.test(r.role || "") ? "<div></div>" : inp(p + "relief", r.relief, "Relief", dlFor(offer(PL[roleKey(r.role)], usedInBlock(b, j, "relief"), r.relief)))) + inp(p + "shadow", r.shadow, "Shadow", dlFor(offer(PL.all, usedInBlock(b, j, "shadow"), r.shadow))) +
                 '<button class="dk-x" type="button" data-act="delr" data-i="' + i + '" data-j="' + j + '" aria-label="Remove row">&times;</button></div>';
             }).join("") + '<button class="btn small ghost" type="button" data-act="addr" data-i="' + i + '">+ Add a role</button>' +
               '<div style="margin-top:8px"><label>Note for this group (prints under it)</label>' + inp("blocks." + i + ".note", b.note, "e.g. (Name) needs to leave early") + "</div></div>";
@@ -351,7 +351,7 @@
           var mp = inp.getAttribute("data-p").match(/^blocks\.(\d+)\.rows\.(\d+)\.(who|relief|shadow)$/), dl = document.getElementById(inp.getAttribute("list"));
           if (!mp || !dl) return;
           var b = D.blocks[+mp[1]], r = b.rows[+mp[2]], pool = mp[3] === "shadow" ? PL.all : PL[roleKey(r.role)];
-          dl.innerHTML = offer(pool, usedInBlock(b, +mp[2], mp[3]), r[mp[3]]).map(function (x) { return '<option value="' + esc(x) + '">'; }).join("");
+          dl.innerHTML = offer(pool, usedInBlock(b, +mp[2], mp[3], r.role), r[mp[3]]).map(function (x) { return '<option value="' + esc(x) + '">'; }).join("");
         });
       }
       app.addEventListener("change", function (e) { var p = e.target.getAttribute && e.target.getAttribute("data-p"); if (p && /^blocks\.\d+\.rows\.\d+\.(who|relief|shadow)$/.test(p)) refreshNameLists(); });
