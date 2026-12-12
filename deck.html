@@ -105,6 +105,7 @@
     if (!key) return null;
     var rng = ((r.role || "").match(/\d-\d/) || [""])[0], seen = {}, all = [];
     ["a", "c", "b", "d"].forEach(function (k) { D.st[k].forEach(function (it) { var nm = (it.n || "").trim(); if (nm && !seen[k + nm]) { seen[k + nm] = 1; all.push({ k: k, l: it.l || "", n: nm }); } }); });
+    var taken = all.filter(function (x) { return used[x.n] && x.n !== r.who; }).map(function (x) { return x.n; }).filter(function (v, i, a) { return a.indexOf(v) === i; });   // already placed in this group: picking one swaps the two rows
     all = all.filter(function (x) { return !used[x.n] || x.n === r.who; });
     var sug = all.filter(function (x) { return x.k === key && x.l.replace(/\s/g, "").indexOf(rng) >= 0; });
     if (!sug.length) sug = all.filter(function (x) { return x.k === key; });
@@ -114,7 +115,7 @@
     var rest = all.filter(function (x) { return sug.indexOf(x) < 0; }).map(function (x) { return x.n; }).filter(function (v, i, a) { return vals.indexOf(v) < 0 && a.indexOf(v) === i; });
     var isOther = r.whoOther || (r.who && vals.indexOf(r.who) < 0 && rest.indexOf(r.who) < 0);
     function opt(v) { return "<option" + (v === r.who && !isOther ? " selected" : "") + ">" + esc(v) + "</option>"; }
-    var o = '<option value="">Choose a name...</option>' + vals.map(opt).join("") + (rest.length ? '<optgroup label="Others in the lists below">' + rest.map(opt).join("") + "</optgroup>" : "") +
+    var o = '<option value="">Choose a name...</option>' + vals.map(opt).join("") + (rest.length ? '<optgroup label="Others in the lists below">' + rest.map(opt).join("") + "</optgroup>" : "") + (taken.length ? '<optgroup label="Already in this group (picking one swaps)">' + taken.map(opt).join("") + "</optgroup>" : "") +
       '<option value="__other__"' + (isOther ? " selected" : "") + ">Other (type it in)</option>";
     return '<div><select data-whosel="' + path + '">' + o + "</select>" + (isOther ? '<input data-p="' + path + '" value="' + esc(r.who || "") + '" placeholder="Type the name(s)" style="margin-top:4px"><button type="button" class="btn small ghost" data-act="backwho" data-path="' + path + '" style="margin-top:4px">Cancel - back to the list</button>' : "") + "</div>";
   }
@@ -366,8 +367,10 @@
       app.addEventListener("change", function (e) {   // ST assigned drop-down
         var wp = e.target.getAttribute && e.target.getAttribute("data-whosel"); if (!wp) return;
         var D = deckOf(cur), parts = wp.split("."), row = D.blocks[+parts[1]].rows[+parts[3]];
+        var prevWho = row.who;
         if (e.target.value === "__other__") { row.whoOther = true; row.who = ""; } else { row.whoOther = false; row.who = e.target.value; }
         row.auto = ""; row.noauto = !e.target.value;
+        if (e.target.value && e.target.value !== "__other__") D.blocks[+parts[1]].rows.forEach(function (o, j) { if (j !== +parts[3] && cleanName(o.who) === e.target.value) { o.who = prevWho || ""; o.auto = ""; o.noauto = !prevWho; o.whoOther = false; } });   // swap
         draw(); save();
       });
       function refreshNameLists() {   // as names are placed, every other name box offers fewer people (no redraw, so typing is not interrupted)
