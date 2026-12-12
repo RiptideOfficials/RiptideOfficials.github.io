@@ -127,7 +127,15 @@
       '<option value="__other__"' + (isOther ? " selected" : "") + ">Other (type it in)</option>";
     return '<div><select data-whosel="' + path + '">' + o + "</select>" + (isOther ? '<input data-p="' + path + '" value="' + esc(r.who || "") + '" placeholder="Type the name(s)" style="margin-top:4px"><button type="button" class="btn small ghost" data-act="backwho" data-path="' + path + '" style="margin-top:4px">Cancel - back to the list</button>' : "") + "</div>";
   }
-  function mkBlock(t) { return { type: t === "brk" ? "break" : "", num: "", name: t === "brk" ? "Break" : "", start: "", rows: TPL[t].rows.map(function (r) { return { role: r[0], who: r[1], relief: "", shadow: "" }; }) }; }
+  function stRowsFor(D) {   // a Stroke group is built from what is entered in the Stroke & Turn lists below; empty lists give the usual four rows
+    var st = (D && D.st) || {}, rows = [["DR", ""], ["SR", ""]], any = false;
+    (st.a || []).forEach(function (it) { if ((it.n || "").trim()) { any = true; rows.push(["ST Start End" + (it.l ? " " + it.l : ""), ""]); } });
+    (st.c || []).forEach(function (it) { if ((it.n || "").trim()) { any = true; rows.push(["ST Turn End" + (it.l ? " " + it.l : ""), ""]); } });
+    (st.e || []).forEach(function (it) { if ((it.n || "").trim() && (it.l || "").trim()) { any = true; rows.push([it.l.trim(), ""]); } });
+    var seen = {}; rows = rows.filter(function (r) { var k = r[0].toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
+    return any ? rows.concat([["ST Relief", ""]]) : null;
+  }
+  function mkBlock(t, D) { var tr = t === "strokes" ? stRowsFor(D) : null; return { type: t === "brk" ? "break" : "", num: "", name: t === "brk" ? "Break" : "", start: "", rows: (tr || TPL[t].rows).map(function (r) { return { role: r[0], who: r[1], relief: "", shadow: "" }; }) }; }
   function emptyDeck() { return { blocks: [mkBlock("free")], end: "", note: "", st: { a: [], b: [], c: [], d: [], e: [] } }; }
   function mins(t) { var p = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return p ? +p[1] * 60 + +p[2] : null; }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -432,7 +440,7 @@
           meetRef.collection("deck").doc(sid(cur)).set(payload).then(back, back);
           return;
         }
-        if (act === "addb") D.blocks.push(mkBlock($("dk-add").value));
+        if (act === "addb") D.blocks.push(mkBlock($("dk-add").value, D));
         else if (act === "delb") { if (!confirm("Remove this group of events?")) return; D.blocks.splice(i, 1); }
         else if (act === "up" && i > 0) D.blocks.splice(i - 1, 0, D.blocks.splice(i, 1)[0]);
         else if (act === "dn" && i < D.blocks.length - 1) D.blocks.splice(i + 1, 0, D.blocks.splice(i, 1)[0]);
