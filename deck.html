@@ -124,10 +124,10 @@
     var key = /^ST (Start End|Walk) \d/.test(r.role || "") ? "a" : /^ST Turn End \d/.test(r.role || "") ? "c" : null;
     if (!key) return null;
     var rng = ((r.role || "").match(/\d-\d/) || [""])[0], seen = {}, all = [];
-    ["a", "c", "b", "d"].forEach(function (k) { D.st[k].forEach(function (it) { var nm = (it.n || "").trim(); if (nm && !seen[k + nm]) { seen[k + nm] = 1; all.push({ k: k, l: it.l || "", n: nm }); } }); });
+    ["a", "c", "b", "d", "e"].forEach(function (k) { (D.st[k] || []).forEach(function (it) { var nm = (it.n || "").trim(); if (nm && !seen[k + nm]) { seen[k + nm] = 1; all.push({ k: k, l: it.l || "", n: nm }); } }); });
     var taken = all.filter(function (x) { return used[x.n] && x.n !== r.who; }).map(function (x) { return x.n; }).filter(function (v, i, a) { return a.indexOf(v) === i; });   // already placed in this group: picking one swaps the two rows
     all = all.filter(function (x) { return !used[x.n] || x.n === r.who; });
-    var sug = all.filter(function (x) { return x.k === key && x.l.replace(/\s/g, "").indexOf(rng) >= 0; });
+    var sug = all.filter(function (x) { return (x.k === key || x.k === "e") && x.l.replace(/\s/g, "").indexOf(rng) >= 0; });   // matched by the lane numbers, from any list below
     if (!sug.length) sug = all.filter(function (x) { return x.k === key; });
     var names = []; function addN(n) { if (names.indexOf(n) < 0) names.push(n); }
     var combo = sug.length > 1 ? sug.map(function (x) { return x.n; }).join(" / ") : "";
