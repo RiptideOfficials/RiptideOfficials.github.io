@@ -132,6 +132,8 @@
     var names = []; function addN(n) { if (names.indexOf(n) < 0) names.push(n); }
     var combo = sug.length > 1 ? sug.map(function (x) { return x.n; }).join(" / ") : "";
     var vals = []; if (combo) vals.push(combo); sug.forEach(function (x) { vals.push(x.n); });
+    var eN = eNames(D, r.role);   // names given for this exact role in the Other list are real choices, not "type it in"
+    if (eN) { eN.split(" / ").forEach(function (n) { if (vals.indexOf(n) < 0) vals.push(n); }); if (eN.indexOf(" / ") >= 0 && vals.indexOf(eN) < 0) vals.unshift(eN); }
     var rest = all.filter(function (x) { return sug.indexOf(x) < 0; }).map(function (x) { return x.n; }).filter(function (v, i, a) { return vals.indexOf(v) < 0 && a.indexOf(v) === i; });
     var isOther = r.whoOther || (r.who && vals.indexOf(r.who) < 0 && rest.indexOf(r.who) < 0);
     function opt(v) { return "<option" + (v === r.who && !isOther ? " selected" : "") + ">" + esc(v) + "</option>"; }
