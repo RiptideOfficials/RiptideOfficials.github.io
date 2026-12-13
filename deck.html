@@ -346,7 +346,7 @@
           var rows = b.rows.length ? b.rows : [{ role: "", who: "", relief: "", shadow: "" }], rs = rows.length + ((b.note || "").trim() ? 1 : 0);
           rows.forEach(function (r, j) {
             h += "<tr" + (j === 0 ? ' class="grp"' : "") + ">" + (j === 0 ? '<td rowspan="' + rs + '">' + esc(b.num) + '</td><td rowspan="' + rs + '">' + esc(b.name) + '</td><td rowspan="' + rs + '">' + esc(clockM(cc.st[i])) + '</td><td rowspan="' + rs + '">' + (d[i] == null ? "" : hm(d[i])) + "</td>" : "") +
-              "<td>" + esc(roleName(r.role)) + "</td><td>" + esc((r.role === "DR" || r.role === "SR") && r.relief ? r.relief : r.who) + "</td><td" + (/^(ST |Relay|Watch Turns)/.test(r.role || "") ? ' class="na"' : "") + ">" + esc((r.role === "DR" || r.role === "SR") && r.relief ? "" : /^(ST |Relay|Watch Turns)/.test(r.role || "") ? "" : r.relief) + "</td><td>" + esc(r.shadow) + "</td></tr>";
+              "<td>" + esc(roleName(r.role)) + "</td><td>" + esc((r.role === "DR" || r.role === "SR") && r.relief && !r.who ? r.relief : r.who) + "</td><td" + (/^(ST |Relay|Watch Turns)/.test(r.role || "") ? ' class="na"' : "") + ">" + esc((r.role === "DR" || r.role === "SR") && r.relief && !r.who ? "" : /^(ST |Relay|Watch Turns)/.test(r.role || "") ? "" : r.relief) + "</td><td>" + esc(r.shadow) + "</td></tr>";
           });
           if ((b.note || "").trim()) h += '<tr class="nt"><td colspan="4" class="lo" style="font-style:italic">Note: ' + esc(b.note) + "</td></tr>";
         });
