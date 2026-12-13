@@ -184,6 +184,10 @@
         var box = el("div", { class: "edit-group" });
         var h = el("input", { placeholder: "Heading for this group (optional)", value: g.heading || "" }); h.oninput = function () { g.heading = h.value; };
         box.appendChild(h);
+        if (groups.length > 1) box.appendChild(el("div", { class: "edit-tools" }, [   // move the whole group, heading and all its links, together
+          gi > 0 ? btn("Move whole group up ↑", "ghost", function () { groups.splice(gi - 1, 0, groups.splice(gi, 1)[0]); draw(); }) : null,
+          gi < groups.length - 1 ? btn("Move whole group down ↓", "ghost", function () { groups.splice(gi + 1, 0, groups.splice(gi, 1)[0]); draw(); }) : null
+        ]));
         g.items.forEach(function (it, ii) {
           var row = el("div", { class: "edit-row" });
           [["title", "Name shown"], ["desc", "Short description (optional)"], ["url", "Link: https://... or docs/..."]].forEach(function (f) {
