@@ -361,9 +361,13 @@
           } if (!list.length) return "";
           return "<table><thead><tr><th" + (one ? "" : ' colspan="2"') + ">" + title + "</th></tr></thead><tbody>" + list.map(function (it) { return "<tr>" + (one ? "" : '<td style="width:' + (key === "e" ? "auto" : "48px") + '">' + esc(it.l) + "</td>") + '<td class="lo">' + esc(it.n) + "</td></tr>"; }).join("") + "</tbody></table>";
         }
-        var tot = D.blocks.map(function (b, i) { return d[i] == null ? "" : "<tr><td>" + esc(b.name || ("Events " + b.num)) + "</td><td>" + (cc.st[i] == null ? "" : clockM(cc.st[i])) + "</td><td>" + (cc.st[i] == null ? "" : clockM(cc.st[i] + d[i])) + "</td><td>" + hm(d[i]) + "</td></tr>"; }).join("");
+        var tot = D.blocks.map(function (b, i) { return d[i] == null ? "" : "<tr><td>" + esc(b.name || ("Events " + b.num)) + "</td><td>" + hm(d[i]) + "</td></tr>"; }).join("");
+        var firstI = -1; D.blocks.forEach(function (b, i) { if (firstI < 0 && cc.st[i] != null) firstI = i; });
+        var lastI = -1; D.blocks.forEach(function (b, i) { if (cc.st[i] != null && d[i] != null) lastI = i; });
+        var startT = firstI >= 0 ? clockM(cc.st[firstI]) : "", endT = D.end ? clock(D.end) : (lastI >= 0 ? clockM(cc.st[lastI] + d[lastI]) : "");
+        if (tot && (startT || endT)) tot = '<tr><td><strong>Start</strong></td><td><strong>' + startT + '</strong></td></tr><tr><td><strong>End</strong></td><td><strong>' + endT + "</strong></td></tr>" + tot;
         h += '<div class="sub">' + stT("a", "Start End ST") + stT("b", "Relief", true) + stT("c", "Turn End ST") + stT("d", "Apprentice", true) + stT("e", "Stroke and Turn Assignments") +
-          (tot ? '<table style="width:auto;margin-left:auto"><thead><tr><th colspan="4">Total Time</th></tr><tr><th></th><th>Start</th><th>End</th><th>Total</th></tr></thead><tbody>' + tot + "</tbody></table>" : "") + "</div>" +
+          (tot ? '<table style="width:auto;margin-left:auto"><thead><tr><th colspan="2">Total Time</th></tr></thead><tbody>' + tot + "</tbody></table>" : "") + "</div>" +
           ((D.note || "").trim() ? '<table style="margin-top:6px"><thead><tr><th>Notes</th></tr></thead><tbody><tr><td class="lo notebox" style="white-space:pre-wrap">' + esc(D.note) + "</td></tr></tbody></table>" : "");
         var sheet = document.getElementById("print-sheet"); if (!sheet) { sheet = document.createElement("div"); sheet.id = "print-sheet"; app.appendChild(sheet); }
         sheet.innerHTML = h; sheet.style.zoom = ""; sheet.style.width = "";
