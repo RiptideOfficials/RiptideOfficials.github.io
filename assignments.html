@@ -215,14 +215,23 @@
         function cap(txt, room) { var t = txt; while (t.length && encodeURIComponent(t).length > room) t = t.slice(0, Math.floor(t.length * 0.9)); return t.length < txt.length ? t.replace(/\s+\S*$/, "") + "\n...(more on the meet page: " + R.meetUrl(meetId) + ")" : t; }
         var gm = "https://mail.google.com/mail/?view=cm&fs=1&bcc=" + bccS + "&su=" + subS + "&body=" + encodeURIComponent(cap(body, 6000));
         var mailto = "mailto:?bcc=" + bccS + "&subject=" + subS + "&body=" + encodeURIComponent(cap(body, Math.max(200, 1900 - bccS.length - subS.length)));
+        var thanksBody = "Hello everyone,\n\nThank you for working the " + m.title + (R.fmtRange(m) ? " (" + R.fmtRange(m) + ")" : "") + "! I have added your session into OTS.\n\nPlease check your OTS record, and let me know if anything looks wrong or is missing.\n\nThank you again for volunteering your time. We could not run a meet without you!\n\n",
+          thanksSub = "Thank you for working " + m.title;
+        var gmT = "https://mail.google.com/mail/?view=cm&fs=1&bcc=" + bccS + "&su=" + encodeURIComponent(thanksSub) + "&body=" + encodeURIComponent(thanksBody);
+        var mailtoT = "mailto:?bcc=" + bccS + "&subject=" + encodeURIComponent(thanksSub) + "&body=" + encodeURIComponent(thanksBody);
         var card = $("tools-card"); card.classList.remove("hidden");
         card.innerHTML = '<h2>Email officials</h2>' + R.helpBox("emailing everyone", '<ul><li><strong>Email in Gmail</strong> opens a new Gmail message with everyone on blind copy, the meet name as the subject, and the meet details and assignments in the message.</li><li><strong>Email in my email app</strong> does the same in Outlook or Mail.</li><li><strong>Copy all emails</strong> and <strong>Copy meet info</strong> let you paste them into any email yourself. Use these if a long message gets cut off.</li><li>The message uses the assignments as you see them now, so save first if you want the saved version.</li></ul>') + '<div class="btn-row" style="margin-top:0">' +
           (emails.length ? '<a class="btn" href="' + gm + '" target="_blank" rel="noopener">Email in Gmail</a><a class="btn ghost" href="' + mailto + '">Email in my email app</a>' : '<button class="btn" disabled>Email officials</button>') +
           '<button class="btn ghost" id="copyemails"' + (emails.length ? "" : " disabled") + ">Copy all emails (" + emails.length + ')</button>' +
           '<button class="btn ghost" id="copybody">Copy meet info</button></div>' +
+          '<h3 style="margin:16px 0 6px">After the meet</h3><div class="btn-row" style="margin-top:0">' +
+          (emails.length ? '<a class="btn" href="' + gmT + '" target="_blank" rel="noopener">Thank-you email in Gmail</a><a class="btn ghost" href="' + mailtoT + '">Thank-you in my email app</a>' : '<button class="btn" disabled>Thank-you email</button>') +
+          '<button class="btn ghost" id="copythanks">Copy thank-you text</button></div>' +
+          '<p class="hint">The thank-you email goes to everyone on blind copy, with the subject "Thank you for working ' + esc(m.title) + '" and a short message saying you added their session into OTS. You can edit it before sending.</p>' +
           '<p class="hint">"Email in Gmail" opens a new Gmail message in your browser with everyone on blind copy, the meet name as the subject, and the meet details and assignments in the message. "Email in my email app" does the same in Outlook or Mail if your computer is set up for it. Assignments are taken as you see them below, so save first if you want the saved version. If a long message gets cut off, use Copy all emails and Copy meet info and paste them in.</p>';
         var ce = $("copyemails");
         if (ce) ce.onclick = function () { R.copyText(emails.join(", ")).then(function () { ce.textContent = "Copied!"; }); };
+        var ct = $("copythanks"); if (ct) ct.onclick = function () { R.copyText(thanksSub + "\n\n" + thanksBody).then(function () { ct.textContent = "Copied!"; }); };
         var cb = $("copybody");
         if (cb) cb.onclick = function () { R.copyText(meetText()).then(function () { cb.textContent = "Copied!"; }); };
       }
