@@ -124,11 +124,11 @@
       }
       function infoDocHtml() {   // the "Meet Information" file: everyone can open it, only coordinators get upload buttons
         var d = m.infoDoc, h = '<div id="infodoc-box" style="margin:6px 0 10px">';
-        if (d && d.url) h += '<p style="margin:2px 0"><strong>Meet information:</strong> <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name || "Open the meet information") + "</a></p>";
+        if (d && d.url) h += '<p style="margin:2px 0"><strong>Meet Announcement:</strong> <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name || "Open the meet announcement") + "</a></p>";
         if (ctx.isMeetAdmin) {
           h += '<div class="noprint" style="margin-top:6px;padding:8px 10px;background:#fffbe6;border:1px dashed #d8c77a;border-radius:8px"><span class="small muted">Coordinator only: </span>' +
             '<input type="file" id="infodoc-file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"> ' +
-            '<button class="btn small coord" type="button" id="infodoc-up">' + (d && d.url ? "Replace meet information" : "Upload meet information") + "</button>" +
+            '<button class="btn small coord" type="button" id="infodoc-up">' + (d && d.url ? "Replace meet announcement" : "Upload meet announcement") + "</button>" +
             (d && d.url ? ' <button class="btn small ghost" type="button" id="infodoc-rm">Remove</button>' : "") +
             '<div id="infodoc-msg" class="small" style="margin-top:4px"></div></div>';
         }
@@ -181,10 +181,10 @@
           meetRef.update({ infoDoc: v }).then(function () { m.infoDoc = v || null; refresh(); var mm = document.getElementById("infodoc-msg"); if (mm && doneMsg) mm.innerHTML = '<span style="color:#256029">' + doneMsg + "</span>"; })
             .catch(function () { say("Could not save. Please try again.", true); });
         }
-        if (rm) rm.onclick = function () { if (confirm("Remove the meet information link from this page? (The file stays on the site.)")) save(firebase.firestore.FieldValue.delete(), "Removed."); };
+        if (rm) rm.onclick = function () { if (confirm("Remove the meet announcement link from this page? (The file stays on the site.)")) save(firebase.firestore.FieldValue.delete(), "Removed."); };
         if (up) up.onclick = function () {
           var f = document.getElementById("infodoc-file").files[0], tok = ""; try { tok = localStorage.getItem("ro_gh_token") || ""; } catch (x) {}
-          if (!f) { say("Choose the meet information file first.", true); return; }
+          if (!f) { say("Choose the meet announcement file first.", true); return; }
           if (!tok) { say('To upload, this device needs your GitHub upload key. Open the <a href="docs.html">Documents</a> page, tap the pencil, and save the key in the "Upload key" box at the bottom. You only do this once per device.', true); return; }
           if (f.size > 25 * 1024 * 1024) { say("That file is over 25 MB. Please use a smaller file.", true); return; }
           var d = new Date(), stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
@@ -194,7 +194,7 @@
           fr.onload = function () {
             fetch("https://api.github.com/repos/RiptideOfficials/RiptideOfficials.github.io/contents/" + path, {
               method: "PUT", headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
-              body: JSON.stringify({ message: "Upload meet information " + f.name, content: String(fr.result).split(",")[1], branch: "main" })
+              body: JSON.stringify({ message: "Upload meet announcement " + f.name, content: String(fr.result).split(",")[1], branch: "main" })
             }).then(function (r) {
               if (r.status === 201 || r.status === 200) save({ url: path, name: f.name }, "Uploaded. It can take a minute or two before people can open it.");
               else { up.disabled = false; say(r.status === 401 || r.status === 403 ? "GitHub did not accept the upload key. Check that it has Contents: Read and write for this site." : "The upload did not go through (error " + r.status + ").", true); }
